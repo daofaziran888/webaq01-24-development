@@ -22,6 +22,8 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: { input: { app: 'index.html', desk: 'desk.html' } },
     sourcemap: false,
+    // 现代 Chromium 原生支持 modulepreload，关掉 polyfill 以压缩首屏脚本
+    modulePreload: { polyfill: false },
   },
   test: {
     environment: 'jsdom',

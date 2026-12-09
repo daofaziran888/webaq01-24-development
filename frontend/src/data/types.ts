@@ -18,6 +18,8 @@ export type ModuleMeta = {
   actions: string[]
   actionTargets: Record<string, string>
   hold?: { action: string; source: string; match_field: string; source_status: string; message: string } | null
+  // 台账页额外提供的批量受理入口（如分析报告的「接收归档」），面板代码按需懒加载
+  intake?: { label: string } | null
   metrics: string[]
 }
 

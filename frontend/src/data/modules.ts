@@ -95,6 +95,7 @@ export const MODULES: ModuleMeta[] = [
     statuses: ["草稿", "待确认", "已确认", "已撤回"],
     actions: ["生成报告", "提交确认", "撤回记录"],
     hold: null,
+    intake: { label: "接收归档" },
     actionTargets: {"生成报告": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"},
     metrics: ["报告总数", "待确认报告", "已确认报告"],
   },

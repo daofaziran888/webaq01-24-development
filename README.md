@@ -7,13 +7,18 @@
 结果都持久化在浏览器 `localStorage` 里，刷新或重开浏览器都还在。dev server 已关掉自动打开页面，
 启动后按终端打印的地址手工打开。
 
+路由是 `frontend/src/router/` 下的轻量实现（history API + 响应式路径），
+不依赖 vue-router；台账视图与归档受理面板都按需加载，首屏脚本控制在 46 KB 以内。
+
 ## 目录结构
 
 ```text
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
-│   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/WorkbenchView.vue  全部模块共享工作台
+│   ├── src/views/ArchiveIntake.vue  分析报告「接收归档」面板（点击后才加载）
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
+│   ├── src/domain/archive.ts 归档清单导入 / 继续受理 / 按归档号核查
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
@@ -63,10 +68,26 @@ npm run build
 
 ## 约定
 
-- 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走
+- 所有模块共享 `frontend/src/views/WorkbenchView.vue`，读写统一走
   `frontend/src/api/local-service.ts`。
 - 字段、状态、动作与流转目标集中在 `frontend/src/data/modules.ts`；示例数据在
   `frontend/src/data/seed.ts`。
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
+- 领域层与归档受理面板不进首屏：动作触发或点击「接收归档」时才按需加载对应脚本。
 - 想回到初始数据：清掉浏览器里 `enviro-monitor-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 归档清单导入与继续受理（分析报告）
+
+归档员在「分析报告」台账点 **接收归档**，按来样关系登记整组档案（如北溪实验站的
+LB-ARCH-31 / LB-ARCH-32，对应样品流转 SAMPLE-0031 / SAMPLE-0032）：
+
+- **清单导入**：批量核对各件在样品流转中的实际签收（存在同样品编号且「已确认」的流转记录）。
+  已签收件生成有效报告（已确认）并落一条数据审核待办；未签收件保留办理号码
+  （`BL-<归档号>-<序号>`），不生成审核。
+- **继续受理**：另一件实际签收后，在原归档号下补办未签收件；已受理件只生效一次，
+  同一份清单重复或并发提交不会重复生成审核。
+- **按归档号核查**：面板内可分清哪件已可办、哪件待签收；已受理件也可到「数据审核」
+  台账按归档号检索审核编号办理。未签收件没有审核记录，不能用作审核结论。
+- **回执**：导入与继续受理各阶段回执（`RCPT-<归档号>-<轮次>`）都持久化在
+  `enviro-monitor-desk:archive-intake`，可按归档号查回，且与审核台账保持一致。
